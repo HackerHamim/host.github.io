@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub Manager Pro</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial, sans-serif;
+background:linear-gradient(135deg,#dbeafe,#f1f5f9);
+}
+
+/* Header */
+.header{
+margin:15px;
+padding:15px;
+border-radius:20px;
+background:#ffffffaa;
+backdrop-filter:blur(15px);
+box-shadow:0 4px 20px rgba(0,0,0,0.1);
+font-size:20px;
+font-weight:bold;
+}
+
+/* Card */
+.card{
+margin:15px;
+padding:15px;
+border-radius:20px;
+background:#ffffffaa;
+backdrop-filter:blur(12px);
+box-shadow:0 4px 20px rgba(0,0,0,0.1);
+}
+
+/* Buttons */
+.btn{
+padding:10px 14px;
+border:none;
+border-radius:12px;
+cursor:pointer;
+margin:5px;
+font-size:14px;
+}
+.green{background:#22c55e;color:white}
+.blue{background:#3b82f6;color:white}
+.red{background:#ef4444;color:white}
+
+/* Badge */
+.badge{
+padding:4px 10px;
+border-radius:20px;
+font-size:12px;
+background:#e2e8f0;
+}
+
+/* Input */
+input{
+padding:10px;
+border-radius:10px;
+border:none;
+width:65%;
+margin-right:5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">🐙 GitHub Manager Pro</div>
+
+<div class="card">
+<h3>Create New Repository</h3>
+<input id="repoName" placeholder="Repository name">
+<label><input type="checkbox" id="private"> Private</label>
+<button class="btn green" onclick="createRepo()">CREATE</button>
+</div>
+
+<div id="repos"></div>
+
+<script>
+/* 🔑 PASTE YOUR TOKEN */
+const token="PASTE_GITHUB_TOKEN_HERE";
+
+/* Get username */
+async function getUser(){
+const res=await fetch("https://api.github.com/user",{
+headers:{Authorization:"token "+token}
+});
+return await res.json();
+}
+
+/* Load repos */
+async function loadRepos(){
+const res=await fetch("https://api.github.com/user/repos",{
+headers:{Authorization:"token "+token}
+});
+const data=await res.json();
+
+document.getElementById("repos").innerHTML=
+data.map(r=>`
+<div class="card">
+<h3>${r.name}</h3>
+<span class="badge">${r.private?"PRIVATE":"PUBLIC"}</span><br><br>
+
+<button class="btn green" onclick="manage('${r.name}')">Manage</button>
+<button class="btn blue" onclick="deploy('${r.name}')">Deploy</button>
+<button class="btn red" onclick="deleteRepo('${r.name}')">Delete Repo</button>
+</div>
+`).join("");
+}
+
+/* Create repo */
+async function createRepo(){
+const name=document.getElementById("repoName").value;
+const isPrivate=document.getElementById("private").checked;
+
+await fetch("https://api.github.com/user/repos",{
+method:"POST",
+headers:{
+Authorization:"token "+token,
+"Content-Type":"application/json"
+},
+body:JSON.stringify({name:name,private:isPrivate})
+});
+loadRepos();
+}
+
+/* Delete repo */
+async function deleteRepo(name){
+const user=await getUser();
+
+await fetch(`https://api.github.com/repos/${user.login}/${name}`,{
+method:"DELETE",
+headers:{Authorization:"token "+token}
+});
+loadRepos();
+}
+
+/* Manage click */
+function manage(name){
+alert("File manager page coming for: "+name);
+}
+
+/* Deploy click */
+function deploy(name){
+alert("Enable GitHub Pages manually for repo: "+name);
+}
+
+loadRepos();
+</script>
+
+</body>
+</html>
